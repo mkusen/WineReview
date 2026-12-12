@@ -27,23 +27,18 @@ namespace WineReview.Controller
         internal void SaveReviewer(int id, string fn, string ln, string eml, string pass)
         {
             Auxiliary auxiliary = new();
-
-            Console.WriteLine("\nPozdrav \n{0} {1}\n{2} {3} {4}", id, fn, ln, eml, pass);
-
-
-            //creates list of data (user signin) to enter into DB
             try
             {
-                Reviewers.Add(new()
+                var reviewers = Auxiliary.LoadData();
+                reviewers.Add(new Reviewer
                 {
                     Id = id,
                     FirstName = fn,
                     LastName = ln,
                     Email = eml,
                     Password = pass
-
                 });
-                auxiliary.SaveData(Reviewers);
+                auxiliary.SaveData(reviewers);
             }
             catch (Exception)
             {
@@ -54,21 +49,16 @@ namespace WineReview.Controller
         }
 
         //test for entered first and last name
-        public static void TestName(string name)
+        public static bool TestName(string name)
         {
-            if (Regex.IsMatch(name, @"^[a-zA-Z]+$") == false)
-            {
-                throw new Exception();
-            }
+            return !string.IsNullOrWhiteSpace(name) &&
+                   name.All(character => char.IsLetter(character) || character == '-');
         }
 
         //test for entered password
-        public static void TestPassword(string pass)
+        public static bool TestPassword(string pass)
         {
-            if (Regex.IsMatch(pass, @"^.{4,}") == false)
-            {
-                throw new Exception();
-            }
+            return !string.IsNullOrEmpty(pass) && pass.Length >= 4;
         }
 
         //test for entered email
@@ -81,7 +71,7 @@ namespace WineReview.Controller
             }
             catch (FormatException)
             {
-                throw new Exception();
+                return false;
             }
 
         }
