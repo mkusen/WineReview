@@ -1,0 +1,67 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Početna";
+}
+
+<section class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow">DOBRA VINA, DOBRE PRIČE</p>
+        <h1>Svaka čaša ima svoju priču.</h1>
+        <p class="hero-description">Otkrij vina, podijeli dojmove i pronađi sljedeću vinsku večer.</p>
+        <div class="hero-actions">
+            <a class="button button-light" asp-page="/Wines">Istraži vina</a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="button button-outline" asp-page="/Reviews">Napiši recenziju</a>
+            }
+            else
+            {
+                <a class="button button-outline" asp-page="/Account/Register">Pridruži se zajednici</a>
+            }
+        </div>
+    </div>
+    <div class="hero-mark" aria-hidden="true">W</div>
+</section>
+
+<section class="section-heading">
+    <div>
+        <p class="eyebrow">ZA POČETAK</p>
+        <h2>Vinska zajednica na jednom mjestu</h2>
+    </div>
+    <a class="text-link" asp-page="/Wines">Pogledaj sva vina <span aria-hidden="true">→</span></a>
+</section>
+
+<section class="stat-grid" aria-label="Pregled aplikacije">
+    <article class="stat-card">
+        <span class="stat-number">@Model.WineCount</span>
+        <span class="stat-label">vina u katalogu</span>
+    </article>
+    <article class="stat-card">
+        <span class="stat-number">@Model.ReviewCount</span>
+        <span class="stat-label">recenzija</span>
+    </article>
+    <article class="stat-card">
+        <span class="stat-number">@Model.EventCount</span>
+        <span class="stat-label">mjesta i događaja</span>
+    </article>
+</section>
+
+<section class="section-heading">
+    <div>
+        <p class="eyebrow">IZBOR ZAJEDNICE</p>
+        <h2>Vina za otkrivanje</h2>
+    </div>
+</section>
+
+<section class="wine-grid">
+    @foreach (var wine in Model.FeaturedWines)
+    {
+        <article class="wine-card">
+            <div class="wine-card-top"><span class="wine-symbol" aria-hidden="true">✦</span><span>@wine.YearOfHarvest</span></div>
+            <p class="wine-maker">@wine.Maker</p>
+            <h3>@wine.WineName</h3>
+            <p class="wine-price">@wine.Price.ToString("0.00") €</p>
+        </article>
+    }
+</section>

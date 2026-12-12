@@ -1,0 +1,100 @@
+﻿@page
+@model WineReview.Web.Pages.ReviewsModel
+@{
+    ViewData["Title"] = "Recenzije";
+}
+
+<section class="page-heading">
+    <p class="eyebrow">ISKUSTVA IZ ZAJEDNICE</p>
+    <h1>Recenzije</h1>
+    <p class="muted">Podijelite dojmove i pronađite preporuku za iduće kušanje.</p>
+</section>
+
+<section class="review-layout">
+    <div class="review-list">
+        @if (Model.Reviews.Count == 0)
+        {
+            <div class="content-panel empty-state">Još nema recenzija. Budite prvi i podijelite svoje dojmove.</div>
+        }
+        @foreach (var review in Model.Reviews)
+        {
+            <article class="review-card">
+                <div class="review-card-heading">
+                    <div><p class="eyebrow">@review.WineMaker · @review.WineYear</p><h2>@review.WineName</h2></div>
+                    <span class="rating" aria-label="Ocjena @review.Rating od 5">@string.Concat(Enumerable.Repeat("★", review.Rating))<span>@string.Concat(Enumerable.Repeat("☆", 5 - review.Rating))</span></span>
+                </div>
+                <p class="review-copy">@review.Review</p>
+                <div class="review-meta"><span>@review.ReviewerName</span><span>@review.EventName · @review.EventCity</span><time>@review.EventDate.ToLocalTime().ToString("d. MMM yyyy")</time></div>
+                @if (review.ReviewerId == Model.CurrentReviewerId)
+                {
+                    <details class="edit-details">
+                        <summary>Uredi moju recenziju</summary>
+                        <form method="post" asp-page-handler="Update" class="edit-form">
+                            <input type="hidden" name="Input.Id" value="@review.Id" />
+                            <label for="rating-@review.Id">Ocjena</label>
+                            <select id="rating-@review.Id" name="Input.Rating">
+                                @for (var rating = 5; rating >= 1; rating--)
+                                {
+                                    <option value="@rating" selected="@(review.Rating == rating)">@rating / 5</option>
+                                }
+                            </select>
+                            <label for="review-@review.Id">Recenzija</label>
+                            <textarea id="review-@review.Id" name="Input.Review" rows="3" maxlength="2000" required>@review.Review</textarea>
+                            <button class="button button-small" type="submit">Spremi</button>
+                        </form>
+                    </details>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@review.Id" class="inline-form">
+                        <button class="button button-danger button-small" type="submit">Obriši recenziju</button>
+                    </form>
+                }
+            </article>
+        }
+    </div>
+
+    <aside class="content-panel review-form-panel">
+        <p class="eyebrow">VAŠ DOJAM</p>
+        <h2>Napišite recenziju</h2>
+        @if (Model.Wines.Count == 0 || Model.Events.Count == 0)
+        {
+            <p class="muted">Za recenziju najprije dodajte vino i događaj.</p>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Create" class="data-form">
+                <div asp-validation-summary="ModelOnly" class="validation"></div>
+                <label asp-for="Input.WineId">Vino</label>
+                <select asp-for="Input.WineId">
+                    <option value="">Odaberite vino</option>
+                    @foreach (var wine in Model.Wines)
+                    {
+                        <option value="@wine.Id">@wine.Maker — @wine.WineName (@wine.YearOfHarvest)</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.WineId" class="validation"></span>
+                <label asp-for="Input.EventPlaceId">Događaj / mjesto</label>
+                <select asp-for="Input.EventPlaceId">
+                    <option value="">Odaberite događaj</option>
+                    @foreach (var item in Model.Events)
+                    {
+                        <option value="@item.Id">@item.EventName — @item.City</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.EventPlaceId" class="validation"></span>
+                <label asp-for="Input.Rating">Ocjena</label>
+                <select asp-for="Input.Rating">
+                    <option value="">Odaberite ocjenu</option>
+                    <option value="5">5 — Izvrsno</option>
+                    <option value="4">4 — Vrlo dobro</option>
+                    <option value="3">3 — Dobro</option>
+                    <option value="2">2 — Osrednje</option>
+                    <option value="1">1 — Nije za mene</option>
+                </select>
+                <span asp-validation-for="Input.Rating" class="validation"></span>
+                <label asp-for="Input.Review">Vaša recenzija</label>
+                <textarea asp-for="Input.Review" rows="5" maxlength="2000" placeholder="Što vam se svidjelo?"></textarea>
+                <span asp-validation-for="Input.Review" class="validation"></span>
+                <button class="button form-submit" type="submit">Objavi recenziju</button>
+            </form>
+        }
+    </aside>
+</section>

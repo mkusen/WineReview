@@ -1,0 +1,52 @@
+﻿<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f3ed" />
+    <title>@ViewData["Title"] - Vinski kutak</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-wrap" aria-label="Glavna navigacija">
+            <a class="brand" asp-page="/Index"><span class="brand-mark" aria-hidden="true">W</span><span>Vinski kutak</span></a>
+            <div class="nav-links">
+                <a asp-page="/Wines">Vina</a>
+                <a asp-page="/Events">Događaji</a>
+                <a asp-page="/Reviews">Recenzije</a>
+            </div>
+            <div class="nav-account">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="nav-user">Bok, @User.Identity.Name</span>
+                    <form method="post" asp-page="/Account/Logout">
+                        <button class="button button-small button-outline-dark" type="submit">Odjava</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="nav-login" asp-page="/Account/Login">Prijava</a>
+                    <a class="button button-small" asp-page="/Account/Register">Registracija</a>
+                }
+            </div>
+        </nav>
+    </header>
+    <main class="main-content" role="main">
+        @if (TempData["Notice"] is string notice)
+        {
+            <div class="notice" role="status">@notice</div>
+        }
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <a class="brand footer-brand" asp-page="/Index"><span class="brand-mark" aria-hidden="true">W</span><span>Vinski kutak</span></a>
+            <p>Za sve koji vole otkrivati dobra vina.</p>
+            <span>© @DateTime.Now.Year Vinski kutak</span>
+        </div>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

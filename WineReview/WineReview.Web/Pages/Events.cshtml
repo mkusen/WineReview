@@ -1,0 +1,59 @@
+﻿@page
+@model WineReview.Web.Pages.EventsModel
+@{
+    ViewData["Title"] = "Događaji";
+}
+
+<section class="page-heading">
+    <p class="eyebrow">OKUPLJANJA I DEGUSTACIJE</p>
+    <h1>Događaji</h1>
+    <p class="muted">Pronađite mjesto za sljedeću čašu i zabilježite vinska okupljanja.</p>
+</section>
+
+<section class="event-grid">
+    @foreach (var item in Model.Events)
+    {
+        <article class="event-card">
+            <div class="event-date"><span>@(item.EventDate?.ToString("dd") ?? "W")</span><small>@(item.EventDate?.ToString("MMM") ?? "VINO")</small></div>
+            <div class="event-content">
+                <p class="eyebrow">@item.City, @item.Country</p>
+                <h2>@item.EventName</h2>
+                <p>@item.PlaceName</p>
+                @if (item.EventDate is not null)
+                {
+                    <p class="muted">@item.EventDate.Value.ToString("d. MMMM yyyy")</p>
+                }
+                <details class="edit-details">
+                    <summary>Uredi događaj</summary>
+                    <form method="post" asp-page-handler="Update" class="edit-form">
+                        <input type="hidden" name="Input.Id" value="@item.Id" />
+                        <label for="event-name-@item.Id">Naziv</label><input id="event-name-@item.Id" name="Input.EventName" value="@item.EventName" required maxlength="120" />
+                        <label for="event-place-@item.Id">Mjesto</label><input id="event-place-@item.Id" name="Input.PlaceName" value="@item.PlaceName" required maxlength="120" />
+                        <label for="event-city-@item.Id">Grad</label><input id="event-city-@item.Id" name="Input.City" value="@item.City" required maxlength="80" />
+                        <label for="event-country-@item.Id">Država</label><input id="event-country-@item.Id" name="Input.Country" value="@item.Country" required maxlength="80" />
+                        <label for="event-date-@item.Id">Datum</label><input id="event-date-@item.Id" name="Input.EventDate" type="date" value="@item.EventDate?.ToString("yyyy-MM-dd")" />
+                        <button class="button button-small" type="submit">Spremi</button>
+                    </form>
+                </details>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@item.Id" class="inline-form">
+                    <button class="button button-danger button-small" type="submit">Obriši</button>
+                </form>
+            </div>
+        </article>
+    }
+</section>
+
+<section class="content-panel form-panel">
+    <div class="section-heading compact-heading"><div><p class="eyebrow">OKUPI EKIPU</p><h2>Dodaj događaj</h2></div></div>
+    <form method="post" asp-page-handler="Create" class="data-form">
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+        <div class="form-row">
+            <div><label asp-for="Input.EventName">Naziv događaja</label><input asp-for="Input.EventName" /><span asp-validation-for="Input.EventName" class="validation"></span></div>
+            <div><label asp-for="Input.PlaceName">Mjesto</label><input asp-for="Input.PlaceName" /><span asp-validation-for="Input.PlaceName" class="validation"></span></div>
+            <div><label asp-for="Input.City">Grad</label><input asp-for="Input.City" /><span asp-validation-for="Input.City" class="validation"></span></div>
+            <div><label asp-for="Input.Country">Država</label><input asp-for="Input.Country" /><span asp-validation-for="Input.Country" class="validation"></span></div>
+            <div><label asp-for="Input.EventDate">Datum</label><input asp-for="Input.EventDate" type="date" /><span asp-validation-for="Input.EventDate" class="validation"></span></div>
+        </div>
+        <button class="button" type="submit">Dodaj događaj</button>
+    </form>
+</section>

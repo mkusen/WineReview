@@ -1,0 +1,37 @@
+﻿@page
+@model WineReview.Web.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Registracija";
+}
+
+<section class="form-page">
+    <p class="eyebrow">PRIDRUŽITE SE ZAJEDNICI</p>
+    <h1>Napravite račun</h1>
+    <p class="muted">Zabilježite kušanja i podijelite preporuke.</p>
+    <form method="post" class="form-card">
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+        <div class="form-row">
+            <div>
+                <label asp-for="Input.FirstName">Ime</label>
+                <input asp-for="Input.FirstName" autocomplete="given-name" />
+                <span asp-validation-for="Input.FirstName" class="validation"></span>
+            </div>
+            <div>
+                <label asp-for="Input.LastName">Prezime</label>
+                <input asp-for="Input.LastName" autocomplete="family-name" />
+                <span asp-validation-for="Input.LastName" class="validation"></span>
+            </div>
+        </div>
+        <label asp-for="Input.Email">E-mail</label>
+        <input asp-for="Input.Email" type="email" autocomplete="email" />
+        <span asp-validation-for="Input.Email" class="validation"></span>
+        <label asp-for="Input.Password">Lozinka</label>
+        <input asp-for="Input.Password" type="password" autocomplete="new-password" />
+        <span asp-validation-for="Input.Password" class="validation"></span>
+        <label asp-for="Input.ConfirmPassword">Potvrdite lozinku</label>
+        <input asp-for="Input.ConfirmPassword" type="password" autocomplete="new-password" />
+        <span asp-validation-for="Input.ConfirmPassword" class="validation"></span>
+        <button class="button form-submit" type="submit">Izradi račun</button>
+        <p class="form-note">Već imate račun? <a asp-page="/Account/Login">Prijavite se</a>.</p>
+    </form>
+</section>

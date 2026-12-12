@@ -1,0 +1,23 @@
+﻿@page
+@model WineReview.Web.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Prijava";
+}
+
+<section class="form-page">
+    <p class="eyebrow">DOBRO DOŠLI NATRAG</p>
+    <h1>Prijavite se</h1>
+    <p class="muted">Prijavite se i nastavite dijeliti vinske priče.</p>
+    <form method="post" class="form-card">
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+        <label asp-for="Input.Email">E-mail</label>
+        <input asp-for="Input.Email" type="email" autocomplete="email" />
+        <span asp-validation-for="Input.Email" class="validation"></span>
+        <label asp-for="Input.Password">Lozinka</label>
+        <input asp-for="Input.Password" type="password" autocomplete="current-password" />
+        <span asp-validation-for="Input.Password" class="validation"></span>
+        <button class="button form-submit" type="submit">Prijava</button>
+        <p class="form-note">Nemate račun? <a asp-page="/Account/Register">Registrirajte se</a>.</p>
+    </form>
+</section>

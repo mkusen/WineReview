@@ -1,0 +1,16 @@
+﻿@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Greška";
+}
+
+<section class="content-panel">
+    <p class="eyebrow">NEŠTO JE POŠLO PO ZLU</p>
+    <h1>Stranicu trenutno nije moguće prikazati.</h1>
+    <p class="muted">Pokušajte ponovno za nekoliko trenutaka.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="muted">ID zahtjeva: <code>@Model.RequestId</code></p>
+    }
+    <a class="button" asp-page="/Index">Povratak na početnu</a>
+</section>

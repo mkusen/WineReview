@@ -3,3 +3,6 @@ WineReview/WineReview/WineReview/obj
 WineReview/WineReview/bin
 WineReview/WineReview/obj
 .vs
+WineReview/WineReview.Web/bin/
+WineReview/WineReview.Web/obj/
+WineReview/WineReview.Web/App_Data/
