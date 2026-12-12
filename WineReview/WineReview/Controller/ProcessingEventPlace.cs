@@ -24,14 +24,13 @@ namespace WineReview.Controller
         /// </summary>
         internal void ShowEventsMenu()
         {
-            Console.WriteLine("****************************\n" +
-                "Izbornik za rad s događajima\n" +
-                "1. Pregled svih događaja\n" +
-                "2. Dodaj novi događaj\n" +
-                "3. Izmijeni događaj\n" +
-                "4. Obriši događaj\n" +
-                "5. Povratak na glavni izbornik\n" +
-                "****************************");
+            ConsoleLayout.PrintMenu(
+                "Izbornik za rad s događajima",
+                ("1", "Pregled svih događaja"),
+                ("2", "Dodaj novi događaj"),
+                ("3", "Izmijeni događaj"),
+                ("4", "Obriši događaj"),
+                ("5", "Povratak na glavni izbornik"));
             SelectedMenuOption();
 
         }
@@ -70,10 +69,13 @@ namespace WineReview.Controller
 
         private void AddNewEvent()
         {
-            //Auxiliary.GetId();
-            Console.Write("Dodaj novi događaj: ");
-            string NewEvent = Console.ReadLine().Trim();
-            Events.Add(new() {EventName = NewEvent });
+            var newEvent = ConsoleLayout.ReadRequired("Dodaj novi događaj: ");
+            Events.Add(new EventPlace
+            {
+                Id = Events.Count == 0 ? 1 : Events.Max(item => item.Id) + 1,
+                EventName = newEvent
+            });
+            Console.WriteLine("Događaj je dodan.");
            
         }
 

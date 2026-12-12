@@ -1,86 +1,80 @@
-﻿using Newtonsoft.Json;
-using System.ComponentModel.DataAnnotations;
-using WineReview.Controller;
+using Newtonsoft.Json;
 using WineReview.Model;
 
 namespace WineReview
 {
     internal class Auxiliary
     {
-        public Auxiliary()
-        {
-        }
-
-        /// <summary>
-        /// Tests correct input from menu list
-        /// </summary>
         internal static int TestInputNumbers(string message, int min, int max)
         {
-            int b;
             while (true)
             {
-                try
+                Console.Write(message + ": ");
+                var input = Console.ReadLine();
+                if (input is null)
                 {
-                    Console.Write(message + ": ");
-                    b = int.Parse(Console.ReadLine());
-                    if (b < min || b > max)
-                    {
-                        throw new Exception();
-                    }
-                    return b;
+                    throw new InvalidOperationException("Ulazni tok je zavrsen.");
                 }
-                catch
+
+                if (int.TryParse(input, out var value) && value >= min && value <= max)
                 {
-                    Console.WriteLine("Unos nije dobar, unos mora biti u rasponu {0} do {1}", min, max);
+                    return value;
                 }
+
+                Console.WriteLine("Unos nije dobar, unos mora biti u rasponu {0} do {1}", min, max);
             }
         }
 
-        /// <summary>
-        /// Loads saved data at app start
-        /// </summary>
-        internal static List<Reviewer>? LoadData()
+        internal static List<Reviewer> LoadData()
         {
-            string docPath =
-         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            if (File.Exists(Path.Combine(docPath, "data.json")))
+            var filePath = GetDataFilePath();
+            if (!File.Exists(filePath))
             {
-                StreamReader file = File.OpenText(Path.Combine(docPath, "data.json"));
-                var data = JsonConvert.DeserializeObject<List<Reviewer>>(file.ReadToEnd());
-                if (data != null)
-                {
-                    return data;
-                }
-                throw new Exception();
-            }throw new Exception();
-           
-        }
-
-        /// <summary>
-        /// Save entered data at app close or at user request
-        /// </summary>
-        internal void SaveData(List<Reviewer> data)
-        {
-
-            string docPath =
-          Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                return new List<Reviewer>();
+            }
 
             try
             {
-                StreamWriter outputFile = new StreamWriter(Path.Combine(docPath, "data.json"));
-                outputFile.WriteLine(JsonConvert.SerializeObject(data));
-                outputFile.Flush();
-                outputFile.Close();
+                var json = File.ReadAllText(filePath);
+                return JsonConvert.DeserializeObject<List<Reviewer>>(json) ?? new List<Reviewer>();
             }
-            catch (Exception)
+            catch (IOException)
             {
-
-                throw new Exception();
+                Console.WriteLine("Podatke nije moguce procitati iz data.json datoteke.");
+                return new List<Reviewer>();
             }
-          
+            catch (JsonException)
+            {
+                Console.WriteLine("data.json nije ispravna JSON datoteka.");
+                return new List<Reviewer>();
+            }
         }
 
+        internal void SaveData(List<Reviewer> data)
+        {
+            try
+            {
+                var filePath = GetDataFilePath();
+                var directory = Path.GetDirectoryName(filePath);
+                if (!string.IsNullOrEmpty(directory))
+                {
+                    Directory.CreateDirectory(directory);
+                }
 
+                var temporaryPath = filePath + ".tmp";
+                File.WriteAllText(temporaryPath, JsonConvert.SerializeObject(data, Formatting.Indented));
+                File.Move(temporaryPath, filePath, overwrite: true);
+            }
+            catch (Exception exception)
+            {
+                Console.WriteLine($"Podatke nije moguce spremiti: {exception.Message}");
+                throw;
+            }
+        }
 
+        private static string GetDataFilePath()
+        {
+            return Path.Combine(AppContext.BaseDirectory, "data.json");
+        }
     }
 }

@@ -8,9 +8,9 @@ namespace WineReview.Model
 {
     internal class Wine : Entity
     {
-        public string Maker { get; set; }
-        public string WineName { get; set; }
-        public string YearOfHarvest { get; set; }
+        public string Maker { get; set; } = string.Empty;
+        public string WineName { get; set; } = string.Empty;
+        public string YearOfHarvest { get; set; } = string.Empty;
         public float Price { get; set; }
     }
 }

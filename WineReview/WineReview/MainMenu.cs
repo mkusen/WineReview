@@ -19,11 +19,8 @@ namespace WineReview
 
         public static void Start()
         {
-                   
-            Console.WriteLine("***********************\n" +
-                              "Dobrodošli u aplikaciju\n" +
-                              "za ljubitelje vina\n" +
-                              "***********************\n");
+            ConsoleLayout.Clear();
+            ConsoleLayout.PrintHeader("Dobrodošli u aplikaciju za ljubitelje vina");
             ChooseLoginOrSingin();
         }
 
@@ -33,9 +30,10 @@ namespace WineReview
         /// </summary>
         public static void ChooseLoginOrSingin()
         {
-            Console.WriteLine("****************\nMolim odabrati: \n" +
-                "1. Postojeći korisnik\n" +
-                "2. Novi korisnik\n****************");
+            ConsoleLayout.PrintMenu(
+                "Odabir korisnika",
+                ("1", "Postojeći korisnik"),
+                ("2", "Novi korisnik"));
 
             switch (Auxiliary.TestInputNumbers("Molim odabrati", 1, 2))
             {
@@ -57,9 +55,11 @@ namespace WineReview
         {
             var processingEventPlace = new ProcessingEventPlace(); 
 
-            Console.WriteLine("*****************\n" +
-                "Glavni izbornik: \n1.Popis događaja\n2.Vina\n3.Recenzije\n" +
-                "*****************");
+            ConsoleLayout.PrintMenu(
+                "Glavni izbornik",
+                ("1", "Popis događaja"),
+                ("2", "Vina"),
+                ("3", "Recenzije"));
 
             switch (Auxiliary.TestInputNumbers("Molim odabrati", 1, 3))
             {
@@ -67,10 +67,12 @@ namespace WineReview
                     processingEventPlace.ShowEventsMenu();
                     break;
                 case 2:
-                    Console.WriteLine("upisan 2");
+                    Console.WriteLine("Dio za upravljanje vinima još nije povezan.");
+                    Menu();
                     break;
                 case 3:
-                    Console.WriteLine("upisan 3");
+                    Console.WriteLine("Dio za recenzije još nije povezan.");
+                    Menu();
                     break;
             }
 

@@ -1,9 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using WineReview.Interface;
 using WineReview.Model;
 
@@ -11,11 +5,6 @@ namespace WineReview.Controller
 {
     internal class ProcessingReviewer : IProcesingReviewer
     {
-
-        public ProcessingReviewer()
-        {
-        }
-
         public static void Select(int selectedNum)
         {
             if (selectedNum == 1)
@@ -26,175 +15,125 @@ namespace WineReview.Controller
             {
                 SingIn();
             }
-
         }
 
         public static void LogIn()
         {
-            string Email;
-            string Password;
+            string email;
             while (true)
             {
-                Console.Write("Molim unesite e-mail: ");
-                try
+                email = ConsoleLayout.ReadRequired("Molim unesite e-mail: ");
+                if (ProcessingReviewersAux.IsValidEmail(email))
                 {
-                    Email = Console.ReadLine().Trim();
-                    ProcessingReviewersAux.IsValidEmail(Email);
                     break;
                 }
-                catch (Exception)
-                {
-                    Console.WriteLine("Email nije upisan");
-                }
+
+                Console.WriteLine("Email nije dobro upisan.");
             }
 
+            string password;
             while (true)
             {
-
-                Console.Write("Molim unesite lozinku: ");
-                try
+                password = ConsoleLayout.ReadRequired("Molim unesite lozinku: ");
+                if (ProcessingReviewersAux.TestPassword(password))
                 {
-                    Password = Console.ReadLine().Trim();
-                    ProcessingReviewersAux.TestPassword(Password);
                     break;
                 }
-                catch (Exception)
-                {
-                    Console.WriteLine("Lozinka nije upisana");
-                }
 
+                Console.WriteLine("Lozinka mora imati najmanje cetiri znaka.");
             }
 
-            GetUser(Email, Password);
-
+            GetUser(email, password);
         }
 
-        public static void GetUser(string eml, string pass)
+        public static void GetUser(string email, string password)
         {
-            int id;
-            string em;
-            string password;
-            string fn;
-            string ln;
+            var reviewers = Auxiliary.LoadData();
+            var reviewer = reviewers.FirstOrDefault(item =>
+                item.Email.Equals(email, StringComparison.OrdinalIgnoreCase) &&
+                item.Password == password);
 
-            try
+            if (reviewer is null)
             {
-
-                foreach (var item in Auxiliary.LoadData())
-                {
-                    id = item.Id;
-                    em = item.Email;
-                    password = item.Password;
-                    fn = item.FirstName;
-                    ln = item.LastName;
-
-                    while (true)
-                    {
-
-                        if (em.Equals(eml) && password.Equals(pass))
-                        {
-                            Console.WriteLine("{0} {1} {2}", id, fn, ln);
-                        }
-                        break;                      
-
-                    }
-
-                }
+                ConsoleLayout.PrintHeader("Podaci nisu ispravni");
+                Console.WriteLine("Nema korisnika s navedenim e-mailom i lozinkom.");
+                ChooseLoginAgain();
+                return;
             }
 
-            catch (Exception)
-            {
-                Console.WriteLine("****************************\n" +
-            "Greška: Nema podataka u bazi\n" +
-            "Pokušaj ponovno\n" +
-            "****************************\n");
-                MainMenu.ChooseLoginOrSingin();               
-            }
+            Console.WriteLine("Dobrodosli, {0} {1}!", reviewer.FirstName, reviewer.LastName);
+            new MainMenu().Menu();
+        }
+
+        private static void ChooseLoginAgain()
+        {
+            MainMenu.ChooseLoginOrSingin();
         }
 
         public static void SingIn()
         {
-            int Id=0;
-            string FirstName;
-            string LastName;
-            string Email;
-            string Password;
+            var reviewers = Auxiliary.LoadData();
+            var id = reviewers.Count == 0 ? 1 : reviewers.Max(item => item.Id) + 1;
 
-            try
-            {
-                foreach (var item in Auxiliary.LoadData())
-                {
-                    Id = ++item.Id;
-                  
-                };
-            }
-            catch (Exception)
-            {
-               
-                Id =1;
-            }
-                    
+            string firstName;
             while (true)
             {
-                Console.Write("Molim unesite svoje ime: ");
-                try
+                firstName = ConsoleLayout.ReadRequired("Molim unesite svoje ime: ");
+                if (ProcessingReviewersAux.TestName(firstName))
                 {
-                    FirstName = Console.ReadLine().Trim();
-                    ProcessingReviewersAux.TestName(FirstName);
                     break;
-                }
-                catch (Exception)
-                {
-                    Console.WriteLine("Ime nije dobro upisano");
-                }
-            }
-            while (true)
-            {
-                Console.Write("Molim unesite svoje prezime: ");
-                try
-                {
-                    LastName = Console.ReadLine().Trim();
-                    ProcessingReviewersAux.TestName(LastName);
-                    break;
-                }
-                catch (Exception)
-                {
-                    Console.WriteLine("Prezime nije dobro upisano");
                 }
 
+                Console.WriteLine("Ime nije dobro upisano.");
             }
+
+            string lastName;
             while (true)
             {
-                Console.Write("Molim unesite e-mail: ");
-                try
+                lastName = ConsoleLayout.ReadRequired("Molim unesite svoje prezime: ");
+                if (ProcessingReviewersAux.TestName(lastName))
                 {
-                    Email = Console.ReadLine().Trim();
-                    ProcessingReviewersAux.IsValidEmail(Email);
                     break;
                 }
-                catch (Exception)
+
+                Console.WriteLine("Prezime nije dobro upisano.");
+            }
+
+            string email;
+            while (true)
+            {
+                email = ConsoleLayout.ReadRequired("Molim unesite e-mail: ");
+                if (!ProcessingReviewersAux.IsValidEmail(email))
                 {
-                    Console.WriteLine("Email nije dobro upisan");
+                    Console.WriteLine("Email nije dobro upisan.");
+                }
+                else if (reviewers.Any(item =>
+                    item.Email.Equals(email, StringComparison.OrdinalIgnoreCase)))
+                {
+                    Console.WriteLine("Korisnik s tim e-mailom vec postoji.");
+                }
+                else
+                {
+                    break;
                 }
             }
 
+            string password;
             while (true)
             {
-
-                Console.Write("Molim unesite lozinku: ");
-                try
+                password = ConsoleLayout.ReadRequired("Molim unesite lozinku: ");
+                if (ProcessingReviewersAux.TestPassword(password))
                 {
-                    Password = Console.ReadLine().Trim();
-                    ProcessingReviewersAux.TestPassword(Password);
                     break;
                 }
-                catch (Exception)
-                {
-                    Console.WriteLine("Lozinka nije dobro upisana");
-                }
+
+                Console.WriteLine("Lozinka mora imati najmanje cetiri znaka.");
             }
-            ProcessingReviewersAux processingReviewersAux = new();   
-            processingReviewersAux.SaveReviewer(Id, FirstName, LastName, Email, Password);
+
+            var reviewerSaver = new ProcessingReviewersAux();
+            reviewerSaver.SaveReviewer(id, firstName, lastName, email, password);
+            Console.WriteLine("Korisnik je uspjesno spremljen.");
+            new MainMenu().Menu();
         }
     }
 }
